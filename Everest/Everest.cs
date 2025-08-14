@@ -1,13 +1,25 @@
 using System;
-using Fuji;
-using Matterhorn;
+using System.Reflection;
 class Everest{
 
     public static bool Check(string str)
     {
-        FujiLibrary fuji = new FujiLibrary();
-        MatterhornLibrary matterhorn = new MatterhornLibrary();
+        dynamic fuji = CreateInstanceFromAssembly("AWS.Horizon.Fuji", "FujiLibrary");
+        dynamic matterhorn = CreateInstanceFromAssembly("AWS.Horizon.Matterhorn", "MatterhornLibrary");
         return fuji.Check(str) || matterhorn.Check(str) || str == "everest";
+    }
+
+    private static dynamic CreateInstanceFromAssembly(string assemblyName, string typeName)
+    {
+        var assembly = Assembly.Load(assemblyName);
+        foreach (var type in assembly.GetTypes())
+        {
+            if (type.Name == typeName)
+            {
+                return Activator.CreateInstance(type);
+            }
+        }
+        throw new InvalidOperationException($"Type {typeName} not found in assembly {assemblyName}");
     }
     
     static void Main(string[] args)
